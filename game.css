@@ -1,0 +1,160 @@
+body {
+  margin: 0;
+  background: var(--palette-bg);
+  color: var(--palette-ink);
+  font: 1rem/1.45 system-ui, sans-serif;
+}
+:root[data-large-text] body { font-size: 1.125rem; }
+#help-dialog [data-gc-suit] { display: inline-block; white-space: nowrap; }
+#brand img { flex: none; border-radius: 20%; }
+.gc-game-page { --gc-page-max-width: 1190px; --gc-page-fullscreen-gap: 8px; }
+#board { background: var(--palette-paper); }
+[data-scenic-reward] #board { background: color-mix(in srgb, var(--palette-paper) 72%, transparent); }
+#log { max-width: 24em; margin: auto; }
+#log { padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+#log li { padding: .5em; border-bottom: 1px solid var(--palette-line); }
+#log [aria-current] { background: var(--palette-wash); font-weight: bold; }
+
+.gc-game-page:not([data-gc-page-fullscreen]) #board {
+  height: clamp(530px, min(65vw, 100svh - 300px), 810px);
+}
+@media (orientation:portrait) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(540px, 154vw, 1000px); }
+}
+@media (orientation:landscape) and (max-height:560px) {
+  .gc-game-page:not([data-gc-page-fullscreen]) #board { height: clamp(328px, 56vw, 490px); }
+}
+.flower-garden-preview { display: grid; grid-template-columns: repeat(6, 1fr); gap: 2%; padding: 7% 5%; }
+.flower-garden-preview .gc-solitaire-pile { min-height: 100%; }
+
+@property --garden-gap {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 3px;
+}
+#felt {
+  --felt-inset: clamp(5px, 1.65vmin, 16px);
+  --garden-gap: clamp(2px, .95vmin, 10px);
+  --gc-slot-ink: var(--palette-ink);
+  border: 1px solid var(--palette-line);
+  box-shadow: inset 0 2px 9px #0002;
+  grid-template: minmax(0, 1fr) / minmax(0, 6fr) minmax(0, 4fr);
+  gap: calc(2 * var(--garden-gap));
+}
+#table, #columns, #bases, #bouquet {
+  display: grid;
+  min-height: 0;
+  min-width: 0;
+  gap: var(--garden-gap);
+  direction: ltr;
+}
+#table, #bouquet {
+  --gc-grid-space: 0px;
+  --gc-grid-cell: min(106px, (100cqw - 11 * var(--garden-gap)) / 10);
+  --gc-grid-row: calc((100cqh - 3 * var(--garden-gap)) / 2);
+}
+#table { grid-template: auto minmax(0, 1fr) / minmax(0, 1fr); row-gap: calc(2 * var(--garden-gap)); }
+#bases {
+  grid-area: 1 / 1;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  justify-self: center;
+  width: 67%;
+  height: var(--gc-grid-card-height);
+}
+.bed-pair { display: contents; }
+#columns { grid-row: 2; grid-template-columns: repeat(6, minmax(0,1fr)); }
+#bouquet {
+  grid-template: repeat(4, var(--gc-grid-card-height)) / repeat(4, minmax(0,1fr));
+  align-content: space-evenly;
+}
+:root[data-gc-landscape-controls="left"] #felt { direction: rtl; }
+:root[data-gc-landscape-controls="right"] #felt { direction: ltr; }
+
+/* Portrait. Keep the four foundations centered, the beds at full width
+   and the sixteen separate bouquet slots in rows of six, five and five. */
+@container gc-solitaire-play (aspect-ratio < 1.2) or ((width < 840px) and (aspect-ratio < 1.28)) {
+  #felt {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    row-gap: calc(2 * var(--garden-gap));
+  }
+  #table, #bouquet {
+    --gc-grid-cell: min(104px, (100cqw - 5 * var(--garden-gap)) / 6);
+    --gc-grid-row: calc((100cqh - 6 * var(--garden-gap)) / 3);
+  }
+  #bouquet {
+    grid-template: repeat(3, var(--gc-grid-card-height)) / repeat(12, minmax(0,1fr));
+  }
+  #bouquet > div { grid-column: span 2; }
+  #bouquet > :is(:nth-child(7), :nth-child(12)) { grid-column: 2 / span 2; }
+}
+
+/* Wide, low screens. Give the six beds the full height of the felt.
+   Foundations occupy the space above two rows of eight bouquet cards. */
+@container gc-solitaire-play (aspect-ratio >= 2.38) or ((width < 840px) and (aspect-ratio >= 2.05)) {
+  #felt {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 6fr) minmax(0, 8fr);
+    gap: calc(2 * var(--garden-gap));
+  }
+  #table { display: contents; }
+  #table, #bouquet {
+    --gc-grid-cell: min(106px, (100cqw - 15 * var(--garden-gap)) / 14);
+    --gc-grid-row: calc((100cqh - 3 * var(--garden-gap)) / 1.5);
+  }
+  #columns { grid-area: 1 / 1 / -1 / 2; }
+  #bases { grid-area: 1 / 2; width: 52%; }
+  #bouquet {
+    grid-area: 2 / 2;
+    grid-template: repeat(2, var(--gc-grid-card-height)) / repeat(8, minmax(0,1fr));
+  }
+}
+
+@container gc-solitaire-play (min-width: 840px) and (1.2 <= aspect-ratio < 1.72) {
+  #table { row-gap: var(--garden-gap); }
+}
+
+/* Figure 234. Put the foundations between the beds and the 4 × 4
+   bouquet when there is room. On taller tables they stay above the beds. */
+@container gc-solitaire-play (min-width: 840px) and (1.72 <= aspect-ratio < 2.38) {
+  #felt {
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) max-content max-content;
+    column-gap: calc(2.5 * var(--garden-gap));
+  }
+  #table { display: contents; }
+  #columns { grid-area: 1 / 1; }
+  #bases, #bouquet {
+    grid-template: repeat(4, var(--gc-grid-card-height)) / repeat(4, var(--gc-grid-card));
+    align-content: space-evenly;
+  }
+  #bases {
+    grid-area: 1 / 2;
+    width: auto;
+    height: auto;
+    grid-template-columns: var(--gc-grid-card);
+  }
+  #bouquet { grid-area: 1 / 3; }
+}
+
+/* Use the same card size throughout. Share each pair's spare width
+   between its exposed edges, so a long run can expand into free space. */
+@container gc-solitaire-play (min-width: 840px) and (aspect-ratio >= 1.2) {
+  #felt { --garden-spread: right; }
+  #columns {
+    grid-template: repeat(3, minmax(0, 1fr)) / minmax(0, 1fr);
+  }
+  .bed-pair {
+    display: flex;
+    gap: calc(2 * var(--garden-gap));
+  }
+  .bed-pair > div { flex: max(5, var(--gc-units)) 0 var(--gc-grid-card); }
+  /* A shallow arc keeps the ranks upright and the drag bounds exact. */
+  #columns [data-gc-spread="right"] > button {
+    --gc-slot-size: var(--gc-grid-card);
+    --gc-slot-step: calc(.56 * var(--gc-grid-card));
+    --span: calc(var(--gc-slot-stride) * var(--gc-units));
+    --mid: calc(var(--gc-units) / 2);
+    --position: calc((var(--gc-offset) - var(--mid)) / max(2.5, var(--mid)));
+    --rise: max(0px, min(.22 * var(--gc-grid-card), 100cqh - var(--gc-grid-card-height)));
+    left: calc((100% - var(--gc-grid-card) - var(--span)) / 2 + var(--gc-offset) * var(--gc-slot-stride));
+    top: calc((100% - var(--gc-grid-card-height)) / 2 + var(--rise) * (var(--position) * var(--position) - .5));
+  }
+}
